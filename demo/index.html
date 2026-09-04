@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RLL — Relational Layout Language</title>
+    <style>
+      :root {
+        --bg: #0f1115;
+        --panel: #181b22;
+        --line: #262b36;
+        --text: #e6e9ef;
+        --muted: #8b93a7;
+        --accent: #6ea8fe;
+        --pass: #4ade80;
+        --fail: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: var(--bg);
+        color: var(--text);
+        padding: 24px;
+        line-height: 1.5;
+      }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+      }
+      .panel h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      textarea {
+        width: 100%;
+        height: 220px;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        font-family: inherit;
+        font-size: 13px;
+        resize: vertical;
+      }
+      .stage-wrap { margin-top: 12px; }
+      .viewport-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .viewport-controls input { flex: 1; }
+      .viewport-controls span { color: var(--muted); font-size: 12px; min-width: 64px; }
+      .stage {
+        border: 1px dashed var(--line);
+        border-radius: 6px;
+        padding: 8px;
+        overflow: hidden;
+        resize: horizontal;
+        min-width: 200px;
+        width: 100%;
+      }
+      .audit {
+        font-size: 13px;
+      }
+      .audit .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .badge.pass { background: rgba(74, 222, 128, 0.15); color: var(--pass); }
+      .badge.fail { background: rgba(248, 113, 113, 0.15); color: var(--fail); }
+      .critique {
+        margin-top: 10px;
+        padding: 10px;
+        background: rgba(248, 113, 113, 0.08);
+        border-left: 2px solid var(--fail);
+        border-radius: 4px;
+      }
+      .critique .target { color: var(--accent); font-weight: 600; }
+      .critique .hint { color: var(--muted); margin-top: 4px; }
+      pre.css {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        font-size: 12px;
+        overflow-x: auto;
+        white-space: pre;
+        max-height: 220px;
+      }
+      button {
+        background: var(--accent);
+        color: #0f1115;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .error { color: var(--fail); font-size: 12px; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>RLL · Relational Layout Language</h1>
+    <p class="sub">Declarative constraints → compiled CSS → semantic audit loop</p>
+
+    <div class="layout">
+      <div class="panel">
+        <h2>DSL Input</h2>
+        <textarea id="dsl" spellcheck="false"></textarea>
+        <div style="margin-top: 8px; display: flex; gap: 8px;">
+          <button id="run">Compile &amp; Mount</button>
+          <button id="broken">Load broken variant</button>
+        </div>
+        <div id="parse-error" class="error"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Compiled CSS</h2>
+        <pre class="css" id="css-out">/* compile to see output */</pre>
+      </div>
+
+      <div class="panel">
+        <h2>Rendered Stage</h2>
+        <div class="viewport-controls">
+          <input id="viewport" type="range" min="280" max="900" value="720" />
+          <span id="viewport-label">720px</span>
+        </div>
+        <div class="stage" id="stage"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Audit Report</h2>
+        <div class="audit" id="audit-out">Mount a layout to audit it.</div>
+      </div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
